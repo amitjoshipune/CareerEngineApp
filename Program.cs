@@ -10,7 +10,7 @@ using Npgsql;
 internal class Program02
 {
     private const string DbConnectionString =
-        "Host=localhost;Username=postgres;Password='123';Database=career_engine_db";
+        "Host=localhost;Username=postgres;Password=postgres;Database=extract_demo_db";
 
     private static async Task Main02(string[] args)
     {
@@ -20,13 +20,13 @@ internal class Program02
 
         string incomingJdDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            "CareerEngine",
-            "IncomingJDs");
+            "ExtractDemo",
+            "IncomingDocs");
 
         if (!Directory.Exists(incomingJdDir))
         {
             Directory.CreateDirectory(incomingJdDir);
-            Console.WriteLine($"Created {incomingJdDir}. Drop .txt JDs there and run again.");
+            Console.WriteLine($"Created {incomingJdDir}. Drop .txt files there and run again.");
             return;
         }
 
@@ -47,14 +47,14 @@ internal class Program02
                 type = "function",
                 function = new
                 {
-                    name = "save_job_to_postgres",
-                    description = "Extracts job details and saves them into the PostgreSQL database.",
+                    name = "save_extract_to_postgres",
+                    description = "Extracts title and skill lists and saves them into the PostgreSQL database.",
                     parameters = new
                     {
                         type = "object",
                         properties = new
                         {
-                            JobTitle = new { type = "string", description = "The title of the job role" },
+                            JobTitle = new { type = "string", description = "The title of the document" },
                             CoreSkills = new { type = "array", items = new { type = "string" }, description = "Primary required skills" },
                             SecondarySkills = new { type = "array", items = new { type = "string" }, description = "Nice-to-have skills" },
                             ExperienceRange = new { type = "string", description = "Years of experience required, or Not Specified" }
@@ -77,7 +77,7 @@ internal class Program02
                 new
                 {
                     role = "system",
-                    content = "You are a career data assistant. Extract the job details from the user's text and call the 'save_job_to_postgres' tool to store them. Do not guess missing skills."
+                    content = "You are a document extract assistant. Extract the job details from the user's text and call the 'save_extract_to_postgres' tool to store them. Do not guess missing skills."
                 },
                 new
                 {
@@ -116,7 +116,7 @@ internal class Program02
                     string fnName = fn.GetProperty("name").GetString() ?? "";
                     JsonElement fnArgs = fn.GetProperty("arguments");
 
-                    if (fnName == "save_job_to_postgres")
+                    if (fnName == "save_extract_to_postgres")
                     {
                         Console.WriteLine($"[AI Tool Triggered] Executing {fnName}...");
 
@@ -177,7 +177,7 @@ internal class Program02
 
         const string sql =
             """
-            INSERT INTO job_descriptions (job_title, core_skills, secondary_skills, experience_range, raw_text)
+            INSERT INTO extracted_docs (doc_title, core_skills, secondary_skills, experience_range, raw_text)
             VALUES (@title, @core, @sec, @exp, @raw);
             """;
 

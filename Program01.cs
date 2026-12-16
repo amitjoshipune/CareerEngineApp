@@ -18,16 +18,16 @@ internal class Program01
             $"http://{windowsMachineIp}:11434/api/generate";
 
         string dbConnectionString =
-            "Host=localhost;Username=postgres;Password='123';Database=career_engine_db";
+            "Host=localhost;Username=postgres;Password=postgres;Database=extract_demo_db";
 
         string incomingJdDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            "CareerEngine",
-            "IncomingJDs");
+            "ExtractDemo",
+            "IncomingDocs");
 
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.WriteLine("=====================================================");
-        Console.WriteLine("    AUTONOMOUS CAREER ENGINE: C# BATCH INGESTOR");
+        Console.WriteLine("    DOCUMENT EXTRACT DEMO: C# BATCH INGESTOR");
         Console.WriteLine("=====================================================\n");
         Console.ResetColor();
 
@@ -65,9 +65,9 @@ internal class Program01
         // 5. Instructions for the AI model
         string engineSystemPrompt =
             """
-            You are a strict enterprise job-description extraction system.
+            You are a document extraction system.
 
-            Analyze the supplied job description and return a JSON object only.
+            Analyze the supplied text and return a JSON object only.
             Do not include Markdown, code fences, or conversational explanations.
 
             Use exactly this JSON structure:
@@ -195,8 +195,8 @@ internal class Program01
 
                 const string sql =
                     """
-                    INSERT INTO job_descriptions
-                        (job_title, core_skills, secondary_skills,
+                    INSERT INTO extracted_docs
+                        (doc_title, core_skills, secondary_skills,
                          experience_range, raw_text)
                     VALUES
                         (@title, @core, @sec, @exp, @raw);
